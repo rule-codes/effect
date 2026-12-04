@@ -26,6 +26,8 @@
     extension Effect.Yield.Handler {
 
         public static let live = Effect.Yield.Handler {
+            // swift-linter:disable:next task sleep
+            // REASON: the yield effect is a cooperative suspension point; its live handler is exactly `Task.yield()`.
             await Task.yield()
         }
     }

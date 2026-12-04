@@ -17,12 +17,12 @@ func `spy records invocations`() async {
     #expect(spy.count == 0)
 
     let cont1 = Effect.Continuation.one {
-        @Sendable (_: Result<Int, Never>) async in
+        @Sendable (_: () throws(Never) -> Int) async in
     }
     await spy.handle(Tally(id: 1), continuation: cont1)
 
     let cont2 = Effect.Continuation.one {
-        @Sendable (_: Result<Int, Never>) async in
+        @Sendable (_: () throws(Never) -> Int) async in
     }
     await spy.handle(Tally(id: 2), continuation: cont2)
 
@@ -36,7 +36,7 @@ func `spy reset`() async {
     let spy = Effect.Test.Spy<Tally>(returning: 100)
 
     let cont = Effect.Continuation.one {
-        @Sendable (_: Result<Int, Never>) async in
+        @Sendable (_: () throws(Never) -> Int) async in
     }
     await spy.handle(Tally(id: 1), continuation: cont)
 

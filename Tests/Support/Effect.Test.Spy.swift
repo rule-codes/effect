@@ -52,9 +52,10 @@ extension Effect.Test.Spy: Effect.Handler.`Protocol` {
     ) async {
 
         let recordedEffect = copy effect
-        let wrapped = continuation.onResume { [weak self] result in
-            let outcome = Effect.Outcome(result)
-            self?.record(effect: recordedEffect, outcome: outcome)
+        weak let spy = self
+        let wrapped = continuation.on { resume in
+            let outcome = Effect.Outcome(Result(catching: resume))
+            spy?.record(effect: recordedEffect, outcome: outcome)
         }
 
         await inner.handle(effect, continuation: wrapped)

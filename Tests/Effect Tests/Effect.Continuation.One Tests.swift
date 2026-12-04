@@ -5,8 +5,8 @@ extension `Effect Tests`.`Continuations deliver results` {
     @Test
     func `One-shot value delivery awaits its callback`() async {
         let values = Self.Recorder<String>()
-        let continuation = Effect.Continuation.one { (result: Result<String, Never>) async in
-            await Task.yield()
+        let continuation = Effect.Continuation.one { (resume: () throws(Never) -> String) async in
+            let result = Result(catching: resume)
             switch result {
             case .success(let value): await values.append(value)
             }
@@ -20,7 +20,8 @@ extension `Effect Tests`.`Continuations deliver results` {
     @Test(arguments: [Result<Int, Failure>.success(42), .failure(.rejected(7))])
     func `One-shot result delivery preserves either branch`(_ result: Result<Int, Failure>) async {
         let results = Self.Recorder<Result<Int, Self.Failure>>()
-        let continuation = Effect.Continuation.one { (received: Result<Int, Self.Failure>) async in
+        let continuation = Effect.Continuation.one { (resume: () throws(Self.Failure) -> Int) async in
+            let received = Result(catching: resume)
             await results.append(received)
         }
 
@@ -45,7 +46,7 @@ extension `Effect Tests`.`Continuations deliver results` {
     @Test
     func `Infallible one-shot void delivery invokes its callback`() async {
         let calls = Self.Counter()
-        let continuation = Effect.Continuation.one { (_: Result<Void, Never>) async in
+        let continuation = Effect.Continuation.one { (_: () throws(Never) -> Void) async in
             calls.increment()
         }
 
@@ -58,14 +59,14 @@ extension `Effect Tests`.`Continuations deliver results` {
     func `One-shot delivery transfers a disconnected non-Sendable reference`() async {
         let values = Self.Recorder<Int>()
         let continuation = Effect.Continuation.one(
-            onValue: { (value: consuming sending Self.LocalValue) async in
+            onValue: { (value: consuming sending Self.Reference) async in
                 value.value += 1
                 await values.append(value.value)
             },
             onError: { (_: Never) async in }
         )
 
-        await continuation.resume(returning: Self.LocalValue(41))
+        await continuation.resume(returning: Self.Reference(41))
 
         #expect(await values.values == [42])
     }
@@ -76,19 +77,20 @@ extension `Effect Tests`.`Continuations deliver results` {
     ) async {
         let order = Self.Recorder<String>()
         let results = Self.Recorder<Result<Int, Self.Failure>>()
-        let original = Effect.Continuation.one { (received: Result<Int, Self.Failure>) async in
+        let original = Effect.Continuation.one { (resume: () throws(Self.Failure) -> Int) async in
+            let received = Result(catching: resume)
             await order.append("delivery")
             await results.append(received)
         }
-        let inner = original.onResume { received in
+        let inner = original.on { resume in
+            let received = Result(catching: resume)
             await order.append("inner start")
-            await Task.yield()
             await results.append(received)
             await order.append("inner finish")
         }
-        let outer = inner.onResume { received in
+        let outer = inner.on { resume in
+            let received = Result(catching: resume)
             await order.append("outer start")
-            await Task.yield()
             await results.append(received)
             await order.append("outer finish")
         }
@@ -127,7 +129,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         let calls = Self.Counter()
         let releases = Self.Counter()
         let original = Self.retainingCapture(calls: calls, releases: releases)
-        let decorated = original.onResume { _ in calls.increment() }
+        let decorated = original.on { _ in calls.increment() }
 
         Self.discard(decorated)
 

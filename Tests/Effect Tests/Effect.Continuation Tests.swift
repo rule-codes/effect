@@ -36,7 +36,7 @@ extension `Effect Tests` {
             deinit { releases.increment() }
         }
 
-        final class LocalValue {
+        final class Reference {
             var value: Int
 
             init(_ value: Int) {
@@ -63,7 +63,7 @@ extension `Effect Tests` {
             releases: Counter
         ) -> Effect.Continuation.One<Int, Never> {
             let capture = Capture(releases: releases)
-            return Effect.Continuation.one { [capture] (_: sending Result<Int, Never>) async in
+            return Effect.Continuation.one { (_: () throws(Never) -> Int) async in
                 calls.increment()
                 withExtendedLifetime(capture) {}
             }
@@ -134,7 +134,8 @@ extension `Effect Tests`.`Continuations deliver results` {
     @Test
     func `Multi-shot protocol dispatch shares delivery across consumed copies`() async {
         let results = Self.Recorder<Result<Int, Self.Failure>>()
-        let continuation = Effect.Continuation.multi { (result: sending Result<Int, Self.Failure>) async in
+        let continuation = Effect.Continuation.multi { (resume: () throws(Self.Failure) -> Int) async in
+            let result = Result(catching: resume)
             await results.append(result)
         }
 

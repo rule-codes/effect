@@ -30,10 +30,14 @@ public enum Effect {
                         (swiftContinuation: CheckedContinuation<Result<E.Value, E.Failure>, Never>) in
 
                         let task = Task {
-                            let effectContinuation = Self.Continuation.one {
-                                @Sendable (result: sending Result<E.Value, E.Failure>) async in
-                                swiftContinuation.resume(returning: result)
-                            }
+                            let effectContinuation = Self.Continuation.one(
+                                onValue: { (value: consuming sending E.Value) async in
+                                    swiftContinuation.resume(returning: .success(value))
+                                },
+                                onError: { (error: E.Failure) async in
+                                    swiftContinuation.resume(returning: .failure(error))
+                                }
+                            )
 
                             await handler.handle(transfer.value, continuation: effectContinuation)
                         }
@@ -75,13 +79,12 @@ public enum Effect {
                         (swiftContinuation: CheckedContinuation<E.Value, Never>) in
 
                         let task = Task {
-                            let effectContinuation = Self.Continuation.one {
-                                @Sendable (result: sending Result<E.Value, Never>) async in
-                                switch result {
-                                case .success(let value):
+                            let effectContinuation = Self.Continuation.one(
+                                onValue: { (value: consuming sending E.Value) async in
                                     swiftContinuation.resume(returning: value)
-                                }
-                            }
+                                },
+                                onError: { (_: Never) async in }
+                            )
 
                             await handler.handle(transfer.value, continuation: effectContinuation)
                         }

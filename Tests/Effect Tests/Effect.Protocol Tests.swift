@@ -68,7 +68,8 @@ extension `Effect Tests`.`Effects describe handler requests` {
     @Test
     func `A handler accepts default void arguments and an infallible result`() async {
         let results = `Effect Tests`.`Continuations deliver results`.Recorder<String>()
-        let continuation = Effect.Continuation.one { (result: Result<String, Never>) async in
+        let continuation = Effect.Continuation.one { (resume: () throws(Never) -> String) async in
+            let result = Result(catching: resume)
             switch result {
             case .success(let value): await results.append(value)
             }
@@ -91,7 +92,8 @@ extension `Effect Tests`.`Effects describe handler requests` {
     @Test(arguments: [10, -10])
     func `Generic handler dispatch delivers the declared value or typed failure`(_ left: Int) async {
         let results = `Effect Tests`.`Continuations deliver results`.Recorder<Result<Int, Self.Addition.Failure>>()
-        let continuation = Effect.Continuation.one { (result: Result<Int, Self.Addition.Failure>) async in
+        let continuation = Effect.Continuation.one { (resume: () throws(Self.Addition.Failure) -> Int) async in
+            let result = Result(catching: resume)
             await results.append(result)
         }
 

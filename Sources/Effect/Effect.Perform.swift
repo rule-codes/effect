@@ -8,11 +8,14 @@ extension Effect {
 extension Effect.Continuation {
 
     public static func one<Value, Failure: Swift::Error>(
-        _ resume: @escaping @Sendable (sending Result<Value, Failure>) async -> Void
+        _ resume: @escaping @Sendable (() throws(Failure) -> Value) async -> Void
     ) -> One<Value, Failure> {
         One(
-            onValue: { value in await resume(.success(value)) },
-            onError: { error in await resume(.failure(error)) }
+            onValue: { (value: consuming sending Value) in
+                let value = value
+                await resume { () throws(Failure) -> Value in value }
+            },
+            onError: { error in await resume { () throws(Failure) -> Value in throw error } }
         )
     }
 
@@ -24,8 +27,18 @@ extension Effect.Continuation {
     }
 
     public static func multi<Value, Failure: Swift::Error>(
-        _ resume: @escaping @Sendable (sending Result<Value, Failure>) async -> Void
+        _ resume: @escaping @Sendable (() throws(Failure) -> Value) async -> Void
     ) -> Multi<Value, Failure> {
-        Multi(resume)
+        Multi(
+            onValue: { value in await resume { () throws(Failure) -> Value in value } },
+            onError: { error in await resume { () throws(Failure) -> Value in throw error } }
+        )
+    }
+
+    public static func multi<Value, Failure: Swift::Error>(
+        onValue: @escaping @Sendable (sending Value) async -> Void,
+        onError: @escaping @Sendable (Failure) async -> Void
+    ) -> Multi<Value, Failure> {
+        Multi(onValue: onValue, onError: onError)
     }
 }

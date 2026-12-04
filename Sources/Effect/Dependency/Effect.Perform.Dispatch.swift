@@ -4,7 +4,7 @@
     extension Effect.Perform {
 
         @usableFromInline
-        final class Dispatch: @unchecked Sendable {
+        final class Dispatch: Sendable {
             private let state: Mutex<State>
 
             @usableFromInline

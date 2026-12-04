@@ -21,13 +21,13 @@ func `recorder counts invocations per effect type`() async {
     let ping = recorder.handler(returning: 1) as Effect.Test.Recorder.Handler<Ping>
     let pong = recorder.handler(returning: 2) as Effect.Test.Recorder.Handler<Pong>
 
-    await ping.handle(Ping(), continuation: Effect.Continuation.one { @Sendable (_: Result<Int, Never>) async in })
-    await ping.handle(Ping(), continuation: Effect.Continuation.one { @Sendable (_: Result<Int, Never>) async in })
-    await pong.handle(Pong(), continuation: Effect.Continuation.one { @Sendable (_: Result<Int, Never>) async in })
+    await ping.handle(Ping(), continuation: Effect.Continuation.one { @Sendable (_: () throws(Never) -> Int) async in })
+    await ping.handle(Ping(), continuation: Effect.Continuation.one { @Sendable (_: () throws(Never) -> Int) async in })
+    await pong.handle(Pong(), continuation: Effect.Continuation.one { @Sendable (_: () throws(Never) -> Int) async in })
 
     #expect(recorder.count == 3)
-    #expect(recorder.count(of: Ping.self) == 2)
-    #expect(recorder.count(of: Pong.self) == 1)
+    #expect(recorder.invocations(of: Ping.self).count == 2)
+    #expect(recorder.invocations(of: Pong.self).count == 1)
     #expect(recorder.invocations.allSatisfy { $0.outcome == .success })
     #expect(recorder.invocations.first?.type == Ping.self)
 }

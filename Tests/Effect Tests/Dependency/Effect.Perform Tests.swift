@@ -153,7 +153,6 @@
                 )
             }
 
-            await Task.yield()
             task.cancel()
 
             let observedCancellation = await task.value
@@ -177,7 +176,6 @@
                 )
             }
 
-            await Task.yield()
             task.cancel()
 
             let observedCancellation = await task.value

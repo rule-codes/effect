@@ -94,6 +94,8 @@
                 let result = await Effect::Effect.Context.with { handlers in
                     handlers[CounterKey.self] = 50
                 } operation: {
+                    // swift-linter:disable:next task sleep
+                    // REASON: the test asks whether the scope survives a suspension inside the operation; `Task.yield()` is that suspension and nothing waits on it.
                     await Task.yield()
                     return Effect::Effect.Context.current[CounterKey.self]
                 }
@@ -103,22 +105,22 @@
 
             @Test
             func `throwing operation propagates error`() {
-                struct Failure: Swift::Error {}
+                struct Failure: Swift::Error, Equatable {}
 
-                do {
+                do throws(Failure) {
                     try Effect::Effect.Context.with { _ in
-                    } operation: {
+                    } operation: { () throws(Failure) in
                         throw Failure()
                     }
                     Issue.record("Expected error to be thrown")
                 } catch {
-                    #expect(error is Failure)
+                    #expect(error == Failure())
                 }
             }
 
             @Test
             func `handlers storage subscript get/set`() {
-                var handlers = Effect::Effect.Context.Handlers()
+                var handlers = Dependency::Dependency.Values()
 
                 #expect(handlers[CounterKey.self] == 0)
 
@@ -131,13 +133,13 @@
         }
     }
 
-    extension Effect::Effect.Context.Handlers {
+    extension Dependency::Dependency.Values {
         @Suite
         struct Test {
 
             @Test
             func `isTestContext returns testValue when true`() {
-                var handlers = Effect::Effect.Context.Handlers()
+                var handlers = Dependency::Dependency.Values()
                 handlers.isTestContext = true
 
                 #expect(handlers[CounterKey.self] == 999)
@@ -146,7 +148,7 @@
 
             @Test
             func `isTestContext false returns liveValue`() {
-                var handlers = Effect::Effect.Context.Handlers()
+                var handlers = Dependency::Dependency.Values()
                 handlers.isTestContext = false
 
                 #expect(handlers[CounterKey.self] == 0)
@@ -155,7 +157,7 @@
 
             @Test
             func `forTesting factory sets isTestContext`() {
-                let handlers = Effect::Effect.Context.Handlers.forTesting()
+                let handlers = Dependency::Dependency.Values.forTesting()
 
                 #expect(handlers[CounterKey.self] == 999)
                 #expect(handlers.isTestContext)
@@ -163,7 +165,7 @@
 
             @Test
             func `explicit value overrides test/live defaults`() {
-                var handlers = Effect::Effect.Context.Handlers.forTesting()
+                var handlers = Dependency::Dependency.Values.forTesting()
                 handlers[CounterKey.self] = 42
 
                 #expect(handlers[CounterKey.self] == 42)
@@ -171,7 +173,7 @@
 
             @Test
             func `testValue defaults to liveValue when not overridden`() {
-                let handlers = Effect::Effect.Context.Handlers.forTesting()
+                let handlers = Dependency::Dependency.Values.forTesting()
 
                 #expect(handlers[NoTestValueKey.self] == "default-live")
             }

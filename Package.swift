@@ -13,8 +13,6 @@ let package = Package(
     ],
     products: [
         .library(name: "Effect", targets: ["Effect"]),
-
-        .library(name: "Effect Foundation Integration", targets: ["Effect Foundation Integration"]),
         .library(name: "Effect Test Support", targets: ["Effect Test Support"]),
     ],
     traits: [
@@ -22,32 +20,14 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/dependency", branch: "main")
-
     ],
     targets: [
-        .testTarget(
-            name: "Absorbed swift-effect-dependency Tests",
-            dependencies: [
-                .target(name: "Effect"),
-                .target(name: "Effect Test Support"),
-                .product(name: "Dependency", package: "dependency", condition: .when(traits: ["Dependency"])),
-            ],
-            path: "Tests/Absorbed swift-effect-dependency"
-        ),
         .target(
             name: "Effect",
             dependencies: [
-                .product(name: "Dependency", package: "dependency", condition: .when(traits: ["Dependency"]))
+                .product(name: "Dependency", package: "dependency")
             ],
             path: "Sources/Effect"
-        ),
-
-        .target(
-            name: "Effect Foundation Integration",
-            dependencies: [
-                .target(name: "Effect")
-            ],
-            path: "Sources/Effect Foundation Integration"
         ),
         .target(
             name: "Effect Test Support",
@@ -61,6 +41,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Effect"),
                 .target(name: "Effect Test Support"),
+                .product(name: "Dependency", package: "dependency"),
             ],
             path: "Tests/Effect Tests"
         ),

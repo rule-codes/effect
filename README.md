@@ -6,7 +6,7 @@ Use this package when code should describe a request (an effect) and leave answe
 
 - Every `resume` awaits its callback: when the call returns, delivery has finished.
 - Dropping an `Effect.Continuation.One` without resuming it invokes nothing and releases what its callbacks captured; resuming it releases them after the callback returns.
-- `onResume` runs its observer to completion before forwarding the same result to the wrapped continuation; when stacked, the outermost observer runs first and the original delivery last. Dropping a decorated continuation runs neither observers nor delivery.
+- `on(resume:)` runs its observer to completion before forwarding the same outcome to the wrapped continuation; when stacked, the outermost observer runs first and the original delivery last. Dropping a decorated continuation runs neither observers nor delivery.
 - Every copy of an `Effect.Continuation.Multi` calls the same callback, once per `resume`. Sequential awaited calls arrive in call order, concurrent calls each arrive exactly once in no defined order, and a failure does not end the continuation.
 - `Effect.Outcome.aborted` carries no result: `result`, `value` and `error` are all `nil`. For the other cases, `Effect.Outcome(_:)` and `result` round-trip a `Swift.Result`.
 - Two `Effect.Outcome` values are equal only when case and payload are equal, and equal outcomes hash equally.

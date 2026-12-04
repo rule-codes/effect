@@ -5,8 +5,8 @@ extension `Effect Tests`.`Continuations deliver results` {
     @Test
     func `Multi-shot delivery preserves the order of awaited calls`() async {
         let values = Self.Recorder<Int>()
-        let continuation = Effect.Continuation.multi { (result: Result<Int, Never>) async in
-            await Task.yield()
+        let continuation = Effect.Continuation.multi { (resume: () throws(Never) -> Int) async in
+            let result = Result(catching: resume)
             switch result {
             case .success(let value): await values.append(value)
             }
@@ -22,7 +22,7 @@ extension `Effect Tests`.`Continuations deliver results` {
     @Test
     func `Multi-shot copies invoke the same callback independently`() async {
         let calls = Self.Counter()
-        let original = Effect.Continuation.multi { (_: Result<Void, Never>) async in
+        let original = Effect.Continuation.multi { (_: () throws(Never) -> Void) async in
             calls.increment()
         }
         let first = original
@@ -38,7 +38,8 @@ extension `Effect Tests`.`Continuations deliver results` {
     @Test
     func `Multi-shot delivery preserves interleaved results and typed failures`() async {
         let results = Self.Recorder<Result<Int, Self.Failure>>()
-        let continuation = Effect.Continuation.multi { (result: Result<Int, Self.Failure>) async in
+        let continuation = Effect.Continuation.multi { (resume: () throws(Self.Failure) -> Int) async in
+            let result = Result(catching: resume)
             await results.append(result)
         }
 
@@ -53,7 +54,8 @@ extension `Effect Tests`.`Continuations deliver results` {
     @Test
     func `Fallible multi-shot void delivery remains reusable after failure`() async {
         let results = Self.Recorder<Bool>()
-        let continuation = Effect.Continuation.multi { (result: Result<Void, Self.Failure>) async in
+        let continuation = Effect.Continuation.multi { (resume: () throws(Self.Failure) -> Void) async in
+            let result = Result(catching: resume)
             switch result {
             case .success: await results.append(true)
             case .failure: await results.append(false)
@@ -70,15 +72,15 @@ extension `Effect Tests`.`Continuations deliver results` {
     @Test
     func `Concurrent multi-shot copies deliver every invocation once`() async {
         let values = Self.Recorder<Int>()
-        let continuation = Effect.Continuation.multi { (result: Result<Int, Never>) async in
-            await Task.yield()
+        let continuation = Effect.Continuation.multi { (resume: () throws(Never) -> Int) async in
+            let result = Result(catching: resume)
             switch result {
             case .success(let value): await values.append(value)
             }
         }
 
         await withTaskGroup(of: Void.self) { group in
-            for value in 0..<64 {
+            (0..<64).forEach { value in
                 group.addTask {
                     await continuation.resume(returning: value)
                 }

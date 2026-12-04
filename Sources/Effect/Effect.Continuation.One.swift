@@ -44,18 +44,18 @@ extension Effect.Continuation.One where Value: Copyable {
     }
 
     @inlinable
-    public consuming func onResume(
-        _ callback: @escaping @Sendable (sending Result<Value, Failure>) async -> Void
+    public consuming func on(
+        resume callback: @escaping @Sendable (() throws(Failure) -> Value) async -> Void
     ) -> Effect.Continuation.One<Value, Failure> where Value: Sendable {
         let onValue = _onValue
         let onError = _onError
         return Effect.Continuation.One(
             onValue: { value in
-                await callback(.success(value))
+                await callback { () throws(Failure) -> Value in value }
                 await onValue(value)
             },
             onError: { error in
-                await callback(.failure(error))
+                await callback { () throws(Failure) -> Value in throw error }
                 await onError(error)
             }
         )

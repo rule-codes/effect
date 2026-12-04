@@ -43,6 +43,7 @@ extension Effect.Test.Recorder {
         }
     }
 
+    @available(*, deprecated, message: "rewrite: invocations(of: $0).count")
     public func count<E: Effect.`Protocol`>(of type: E.Type) -> Int {
         _invocations.withLock {
             $0.count { $0.effect is E }

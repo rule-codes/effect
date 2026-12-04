@@ -15,7 +15,8 @@ func `handler returns fixed value`() async {
     let handler = Effect.Test.Handler<Echo>(returning: "hello")
 
     let continuation = Effect.Continuation.one {
-        @Sendable (result: Result<String, Never>) async in
+        @Sendable (resume: () throws(Never) -> String) async in
+        let result = Result(catching: resume)
         switch result {
         case .success(let value):
             #expect(value == "hello")
@@ -32,7 +33,8 @@ func `handler returns computed value`() async {
     })
 
     let continuation = Effect.Continuation.one {
-        @Sendable (result: Result<String, Never>) async in
+        @Sendable (resume: () throws(Never) -> String) async in
+        let result = Result(catching: resume)
         switch result {
         case .success(let value):
             #expect(value == "value: 42")

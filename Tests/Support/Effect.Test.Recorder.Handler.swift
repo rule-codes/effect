@@ -22,10 +22,11 @@ extension Effect.Test.Recorder.Handler {
     ) async {
 
         let recordedEffect = copy effect
-        let wrapped = continuation.onResume { [recorder] result in
+        let recorder = recorder
+        let wrapped = continuation.on { resume in
             recorder.record(
                 recordedEffect,
-                outcome: Effect.Test.Recorder.Invocation.Outcome(result)
+                outcome: Effect.Test.Recorder.Invocation.Outcome(Result(catching: resume))
             )
         }
 
