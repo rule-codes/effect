@@ -4,8 +4,6 @@
 
     import Effect
 
-    @testable import Effect
-
     private struct CounterKey: Effect::Effect.Context.Key {
     }
 

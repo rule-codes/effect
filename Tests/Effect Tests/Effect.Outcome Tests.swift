@@ -29,6 +29,7 @@ extension `Effect Tests`.`Outcomes preserve result distinctions` {
         case .success(let value):
             #expect(outcome.value == value)
             #expect(outcome.error == nil)
+
         case .failure(let error):
             #expect(outcome.value == nil)
             #expect(outcome.error == error)
@@ -91,6 +92,7 @@ extension `Effect Tests`.`Outcomes preserve result distinctions` {
         case .resumed(let resource):
             let value = resource.value
             #expect(value == 42)
+
         case .threw: Issue.record("Expected the retained value")
         case .aborted: Issue.record("Expected the retained value")
         }
