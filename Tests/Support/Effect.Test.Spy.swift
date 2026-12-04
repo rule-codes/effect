@@ -1,5 +1,5 @@
-import Synchronization
 public import Effect
+import Synchronization
 
 extension Effect.Test {
 
