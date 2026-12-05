@@ -157,7 +157,7 @@
 
             @Test
             func `forTesting factory sets isTestContext`() {
-                let handlers = Dependency::Dependency.Values.forTesting()
+                let handlers = Dependency::Dependency.Values.test
 
                 #expect(handlers[CounterKey.self] == 999)
                 #expect(handlers.isTestContext)
@@ -165,7 +165,7 @@
 
             @Test
             func `explicit value overrides test/live defaults`() {
-                var handlers = Dependency::Dependency.Values.forTesting()
+                var handlers = Dependency::Dependency.Values.test
                 handlers[CounterKey.self] = 42
 
                 #expect(handlers[CounterKey.self] == 42)
@@ -173,7 +173,7 @@
 
             @Test
             func `testValue defaults to liveValue when not overridden`() {
-                let handlers = Dependency::Dependency.Values.forTesting()
+                let handlers = Dependency::Dependency.Values.test
 
                 #expect(handlers[NoTestValueKey.self] == "default-live")
             }
