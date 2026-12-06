@@ -11,8 +11,9 @@ public protocol __EffectProtocol: ~Copyable, SendableMetatype {
 
 extension __EffectProtocol where Self: ~Copyable, Arguments == Void {
 
-    // A read accessor of its own: the one Swift 6.4.3 makes for a getter is not serialized, and a release build
-    // of a module that uses this default crashes the compiler (rule-codes/.github#220).
+    // TRACKING: rule-codes/toolchain-issues#25, rule-codes/.github#220. A read accessor of its own: the one Swift
+    // 6.4.3 makes for a getter reaches a module that uses this default as a shared function without a body, and a
+    // compiler with assertions (Windows) and a release build stop on it.
     public var arguments: Void {
         _read { yield Void() }
     }
