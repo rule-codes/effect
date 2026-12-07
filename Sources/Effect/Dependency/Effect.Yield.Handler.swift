@@ -1,9 +1,7 @@
 #if Dependency
-    public import Dependency
-
     extension Effect.Yield {
 
-        public struct Handler: Effect.Handler.`Protocol`, Sendable, Witness.`Protocol` {
+        public struct Handler: Effect.Handler.`Protocol`, Sendable {
             private let _handle: @Sendable () async -> Void
 
             public init(_ handle: @escaping @Sendable () async -> Void) {
