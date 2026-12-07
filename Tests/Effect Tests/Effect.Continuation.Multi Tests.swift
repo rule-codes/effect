@@ -80,7 +80,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         }
 
         await withTaskGroup(of: Void.self) { group in
-            (0..<64).forEach { value in
+            for value in 0..<64 {
                 group.addTask {
                     await continuation.resume(returning: value)
                 }
