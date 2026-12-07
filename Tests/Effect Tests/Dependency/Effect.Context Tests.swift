@@ -120,7 +120,7 @@
 
             @Test
             func `handlers storage subscript get/set`() {
-                var handlers = Dependency::__Dependency.Values()
+                var handlers = Dependency::Dependency<Never>.Values()
 
                 #expect(handlers[CounterKey.self] == 0)
 
@@ -133,13 +133,13 @@
         }
     }
 
-    extension Dependency::__Dependency.Values {
+    extension Dependency::Dependency<Never>.Values {
         @Suite
         struct Test {
 
             @Test
             func `isTestContext returns testValue when true`() {
-                var handlers = Dependency::__Dependency.Values()
+                var handlers = Dependency::Dependency<Never>.Values()
                 handlers.isTestContext = true
 
                 #expect(handlers[CounterKey.self] == 999)
@@ -148,7 +148,7 @@
 
             @Test
             func `isTestContext false returns liveValue`() {
-                var handlers = Dependency::__Dependency.Values()
+                var handlers = Dependency::Dependency<Never>.Values()
                 handlers.isTestContext = false
 
                 #expect(handlers[CounterKey.self] == 0)
@@ -157,7 +157,7 @@
 
             @Test
             func `forTesting factory sets isTestContext`() {
-                let handlers = Dependency::__Dependency.Values.test
+                let handlers = Dependency::Dependency<Never>.Values.test
 
                 #expect(handlers[CounterKey.self] == 999)
                 #expect(handlers.isTestContext)
@@ -165,7 +165,7 @@
 
             @Test
             func `explicit value overrides test/live defaults`() {
-                var handlers = Dependency::__Dependency.Values.test
+                var handlers = Dependency::Dependency<Never>.Values.test
                 handlers[CounterKey.self] = 42
 
                 #expect(handlers[CounterKey.self] == 42)
@@ -173,7 +173,7 @@
 
             @Test
             func `testValue defaults to liveValue when not overridden`() {
-                let handlers = Dependency::__Dependency.Values.test
+                let handlers = Dependency::Dependency<Never>.Values.test
 
                 #expect(handlers[NoTestValueKey.self] == "default-live")
             }
