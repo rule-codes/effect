@@ -1,8 +1,0 @@
-description: "Algebraic-effect declarations with compile-time-checked one-shot resumable continuations and scoped handler registration for Swift."
-topics:
-  - primitives
-  - effect
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
