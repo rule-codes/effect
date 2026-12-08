@@ -133,9 +133,9 @@
         }
     }
 
-    extension Dependency::Dependency<Never>.Values {
+    extension Effect::Effect.Context.Test {
         @Suite
-        struct Test {
+        struct Values {
 
             @Test
             func `isTestContext returns testValue when true`() {
