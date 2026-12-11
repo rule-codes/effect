@@ -58,3 +58,8 @@ Class: atom.
 - `Effect.Test.Spy` (class)
 - `Effect.Test.Spy.Handled` (typealias)
 - `Effect.Test.Spy.Invocation` (struct)
+
+## Laws
+
+- `Effect.Laws.resume(_:returning:finishesDeliveryBeforeReturning:)`
+- `Effect.Laws.resume(_:throwing:finishesDeliveryBeforeReturning:)`
