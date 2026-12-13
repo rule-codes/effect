@@ -5,6 +5,9 @@
 
         @usableFromInline
         final class Dispatch: Sendable {
+            // swift-linter:disable:next lock without reason
+            // REASON: the cancellation handler runs synchronously, on any thread, and can race the store of the
+            // task; the lock makes store and cancel one step each, and no await happens under it.
             private let state: Mutex<State>
 
             @usableFromInline
