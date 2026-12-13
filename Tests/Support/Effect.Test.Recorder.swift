@@ -42,13 +42,6 @@ extension Effect.Test.Recorder {
             $0.compactMap { $0.effect as? E }
         }
     }
-
-    @available(*, deprecated, message: "rewrite: invocations(of: $0).count")
-    public func count<E: Effect.`Protocol`>(of type: E.Type) -> Int {
-        _invocations.withLock {
-            $0.count { $0.effect is E }
-        }
-    }
 }
 
 extension Effect.Test.Recorder {

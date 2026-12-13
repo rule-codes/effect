@@ -12,9 +12,6 @@
     extension Effect.Context {
 
         public typealias Key = Dependency::Dependency<Never>.Key
-
-        @available(*, deprecated, renamed: "Dependency.Values")
-        public typealias Handlers = Dependency::Dependency<Never>.Values
     }
 
     extension Effect.Context {
