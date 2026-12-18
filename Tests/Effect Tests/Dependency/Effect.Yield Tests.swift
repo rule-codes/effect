@@ -24,4 +24,25 @@
 
         #expect(yieldCount.withLock { $0 } == 2)
     }
+
+    @Test
+    func `The yield handler is the same live handler in a test context`() async {
+        let resumed = Mutex<Int>(0)
+        let handlers = [
+            Effect.Yield.Handler.Key.liveValue,
+            Effect.Yield.Handler.Key.testValue,
+            Dependency::Dependency<Never>.Values.test[Effect.Yield.Handler.Key.self],
+        ]
+
+        for handler in handlers {
+            await handler.handle(
+                Effect.Yield(),
+                continuation: Effect.Continuation.one { (_: () throws(Never) -> Void) async in
+                    resumed.withLock { $0 += 1 }
+                }
+            )
+        }
+
+        #expect(resumed.withLock { $0 } == 3)
+    }
 #endif
