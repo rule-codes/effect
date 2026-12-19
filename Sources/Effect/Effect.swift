@@ -11,7 +11,7 @@ public enum Effect {
         @inlinable
 
         public static func perform<E: Effect.`Protocol`>(
-            _ effect: E
+            _ effect: sending E
         ) async throws(E.Failure) -> E.Value
         where
             E: Effect.Handled,
@@ -39,7 +39,7 @@ public enum Effect {
                                 }
                             )
 
-                            await handler.handle(transfer.value, continuation: effectContinuation)
+                            await handler.handle(transfer.take(), continuation: effectContinuation)
                         }
 
                         dispatch.store(task)
@@ -59,7 +59,7 @@ public enum Effect {
         @inlinable
 
         public static func perform<E: Effect.`Protocol`>(
-            _ effect: E
+            _ effect: sending E
         ) async -> E.Value
         where
             E: Effect.Handled,
@@ -86,7 +86,7 @@ public enum Effect {
                                 onError: { (_: Never) async in }
                             )
 
-                            await handler.handle(transfer.value, continuation: effectContinuation)
+                            await handler.handle(transfer.take(), continuation: effectContinuation)
                         }
 
                         dispatch.store(task)

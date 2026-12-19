@@ -94,9 +94,7 @@
                 let result = await Effect::Effect.Context.with { handlers in
                     handlers[CounterKey.self] = 50
                 } operation: {
-                    // swift-linter:disable:next task sleep
-                    // REASON: the test asks whether the scope survives a suspension inside the operation; `Task.yield()` is that suspension and nothing waits on it.
-                    await Task.yield()
+                    await Task {}.value
                     return Effect::Effect.Context.current[CounterKey.self]
                 }
 
