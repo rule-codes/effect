@@ -114,7 +114,7 @@
                     continuation: Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
                 )
             }
-            Self.record("Effect.Yield.perform()", expected: 7) {
+            Self.record("Effect.Yield.perform()", expected: 9) {
                 await Effect.Yield.perform()
             }
             Self.record("Effect.perform(_:)", expected: 9) {
