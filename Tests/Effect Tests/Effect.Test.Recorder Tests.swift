@@ -15,7 +15,7 @@ extension Pong {
     typealias Failure = Never
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `recorder counts invocations per effect type`() async {
     let recorder = Effect.Test.Recorder()
     let ping = recorder.handler(returning: 1) as Effect.Test.Recorder.Handler<Ping>

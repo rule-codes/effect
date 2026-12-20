@@ -76,7 +76,7 @@
 
     extension `Effect.Perform delivery Tests` {
         @Suite struct `Perform reads, dispatches and waits` {
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `perform reads the handler of the innermost scope when it is called`() async {
                 let values = await Effect.Context.with(
                     { $0[Constant.Key.self] = Effect.Test.Handler(returning: 1) },
@@ -93,7 +93,7 @@
                 #expect(values == [1, 2, 1])
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `the handler runs in a new task and goes on after perform returns`() async {
                 let handler = Lingering(gate: Gate(), finished: Flag())
                 let value = await Effect.Context.with(
@@ -105,7 +105,7 @@
                 handler.gate.open()
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `cancellation before perform still cancels the handler task`() async {
                 let ready = Gate()
                 let task = Task {
@@ -123,7 +123,7 @@
                 #expect(await task.value == true)
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `cancellation does not end a perform before the handler resumes`() async {
                 let started = Gate()
                 let release = Gate()

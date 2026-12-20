@@ -2,7 +2,7 @@ import Effect
 import Testing
 
 extension `Effect Tests`.`Continuations deliver results` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Multi-shot delivery preserves the order of awaited calls`() async {
         let values = Self.Recorder<Int>()
         let continuation = Effect.Continuation.multi { (resume: () throws(Never) -> Int) async in
@@ -19,7 +19,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(await values.values == [1, 2, 3])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Multi-shot copies invoke the same callback independently`() async {
         let calls = Self.Counter()
         let original = Effect.Continuation.multi { (_: () throws(Never) -> Void) async in
@@ -35,7 +35,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(calls.value == 3)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Multi-shot delivery preserves interleaved results and typed failures`() async {
         let results = Self.Recorder<Result<Int, Self.Failure>>()
         let continuation = Effect.Continuation.multi { (resume: () throws(Self.Failure) -> Int) async in
@@ -51,7 +51,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(await results.values == [.success(1), .failure(.rejected(7)), .failure(.rejected(8)), .success(2)])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Fallible multi-shot void delivery remains reusable after failure`() async {
         let results = Self.Recorder<Bool>()
         let continuation = Effect.Continuation.multi { (resume: () throws(Self.Failure) -> Void) async in
@@ -69,7 +69,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(await results.values == [true, false, true])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Concurrent multi-shot copies deliver every invocation once`() async {
         let values = Self.Recorder<Int>()
         let continuation = Effect.Continuation.multi { (resume: () throws(Never) -> Int) async in

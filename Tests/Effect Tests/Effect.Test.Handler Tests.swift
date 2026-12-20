@@ -10,7 +10,7 @@ extension Echo {
     typealias Failure = Never
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `handler returns fixed value`() async {
     let handler = Effect.Test.Handler<Echo>(returning: "hello")
 
@@ -26,7 +26,7 @@ func `handler returns fixed value`() async {
     await handler.handle(Echo(input: 42), continuation: continuation)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `handler returns computed value`() async {
     let handler = Effect.Test.Handler<Echo>(returning: { effect in
         "value: \(effect.input)"

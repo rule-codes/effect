@@ -10,7 +10,7 @@ extension Tally {
     typealias Failure = Never
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `spy records invocations`() async {
     let spy = Effect.Test.Spy<Tally>(returning: 100)
 
@@ -31,7 +31,7 @@ func `spy records invocations`() async {
     #expect(spy.invocations[1].effect.id == 2)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `spy reset`() async {
     let spy = Effect.Test.Spy<Tally>(returning: 100)
 

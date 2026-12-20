@@ -89,7 +89,7 @@
                 #expect(result.string == "custom")
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `async with scope works`() async {
                 let result = await Effect::Effect.Context.with { handlers in
                     handlers[CounterKey.self] = 50

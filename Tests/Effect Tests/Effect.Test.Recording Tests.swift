@@ -42,7 +42,7 @@ private func ignore<Failure>() -> Effect.Continuation.One<Int, Failure> {
     Effect.Continuation.one { @Sendable (_: () throws(Failure) -> Int) async in }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a spy records an invocation when the handler resumes, in that order and at that moment`() async {
     let gates = Gates()
     let spy = Effect.Test.Spy<Tally> { tally in .success(await gates.pass(tally.id)) }
@@ -65,7 +65,7 @@ func `a spy records an invocation when the handler resumes, in that order and at
     #expect(spy.invocations.map(\.timestamp).last.map { $0 >= firstReleased } == true)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a recorder records an invocation when the handler resumes, in that order and at that moment`() async {
     let gates = Gates()
     let recorder = Effect.Test.Recorder()
@@ -91,7 +91,7 @@ func `a recorder records an invocation when the handler resumes, in that order a
     #expect(recorder.invocations.map(\.timestamp).last.map { $0 >= firstReleased } == true)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a recorder keeps only success or failure and a spy keeps the full outcome`() async {
     let refused = Refusal.Refused(code: 7)
     let spy = Effect.Test.Spy<Refusal>(throwing: refused)

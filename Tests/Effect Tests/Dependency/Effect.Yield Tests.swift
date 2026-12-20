@@ -4,7 +4,7 @@
     import Synchronization
     import Testing
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `yield performs without error`() async {
         let yieldCount = Mutex<Int>(0)
 
@@ -25,7 +25,7 @@
         #expect(yieldCount.withLock { $0 } == 2)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `The yield handler is the same live handler in a test context`() async {
         let resumed = Mutex<Int>(0)
         let handlers = [

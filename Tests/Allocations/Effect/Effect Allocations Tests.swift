@@ -21,7 +21,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `continuations`() {
             Self.record("Effect.Continuation.one(_:)", expected: 2) {
                 let one: Effect.Continuation.One<Int, Never> = Effect.Continuation.one { _ in }
@@ -45,7 +45,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `resuming one`() {
             Self.record("Effect.Continuation.One.resume()", expected: 1) {
                 let one: Effect.Continuation.One<Void, Never> = Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
@@ -65,7 +65,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `resuming multi`() {
             Self.record("Effect.Continuation.Multi.resume()", expected: 1) {
                 let multi: Effect.Continuation.Multi<Void, Never> = Effect.Continuation.multi(onValue: { _ in }, onError: { _ in })
@@ -85,7 +85,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `context and yield`() {
             Self.record("Effect.Context.current", expected: 0) {
                 Benchmark.consume(Effect.Context.current)

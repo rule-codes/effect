@@ -2,7 +2,7 @@ import Effect
 import Testing
 
 extension `Effect Tests`.`Continuations deliver results` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `One-shot value delivery awaits its callback`() async {
         let values = Self.Recorder<String>()
         let continuation = Effect.Continuation.one { (resume: () throws(Never) -> String) async in
@@ -17,7 +17,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(await values.values == ["hello"])
     }
 
-    @Test(arguments: [Result<Int, Failure>.success(42), .failure(.rejected(7))])
+    @Test(.timeLimit(.minutes(1)), arguments: [Result<Int, Failure>.success(42), .failure(.rejected(7))])
     func `One-shot result delivery preserves either branch`(_ result: Result<Int, Failure>) async {
         let results = Self.Recorder<Result<Int, Self.Failure>>()
         let continuation = Effect.Continuation.one { (resume: () throws(Self.Failure) -> Int) async in
@@ -30,7 +30,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(await results.values == [result])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `One-shot void delivery invokes only the value callback`() async {
         let calls = Self.Counter()
         let continuation = Effect.Continuation.one(
@@ -43,7 +43,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(calls.value == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Infallible one-shot void delivery invokes its callback`() async {
         let calls = Self.Counter()
         let continuation = Effect.Continuation.one { (_: () throws(Never) -> Void) async in
@@ -55,7 +55,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(calls.value == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `One-shot delivery transfers a disconnected non-Sendable reference`() async {
         let values = Self.Recorder<Int>()
         let continuation = Effect.Continuation.one(
@@ -71,7 +71,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(await values.values == [42])
     }
 
-    @Test(arguments: [Result<Int, Failure>.success(42), .failure(.rejected(7))])
+    @Test(.timeLimit(.minutes(1)), arguments: [Result<Int, Failure>.success(42), .failure(.rejected(7))])
     func `Nested observers finish in order before forwarding the same result`(
         _ result: Result<Int, Failure>
     ) async {
@@ -112,7 +112,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(releases.value == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Resuming a one-shot continuation releases its capture after invocation`() async {
         let calls = Self.Counter()
         let releases = Self.Counter()

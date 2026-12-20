@@ -13,7 +13,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Every resume finishes delivery before it returns`() async {
         let recorder = Self.Recorder<Result<Int, Self.Failure>>()
         let one = Self.Counter()

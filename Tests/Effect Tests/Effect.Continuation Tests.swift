@@ -92,7 +92,7 @@ extension `Effect Tests`.`Continuations deliver results`.Counter {
 }
 
 extension `Effect Tests`.`Continuations deliver results` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `One-shot protocol dispatch transfers and destroys a noncopyable value`() async {
         let values = Self.Recorder<Int>()
         let releases = Self.Counter()
@@ -114,7 +114,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(releases.value == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `One-shot protocol dispatch preserves typed failure with a noncopyable value sort`() async {
         let failures = Self.Recorder<Self.Failure>()
         let continuation = Effect.Continuation.one(
@@ -131,7 +131,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(await failures.values == [.rejected(7)])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Multi-shot protocol dispatch shares delivery across consumed copies`() async {
         let results = Self.Recorder<Result<Int, Self.Failure>>()
         let continuation = Effect.Continuation.multi { (resume: () throws(Self.Failure) -> Int) async in

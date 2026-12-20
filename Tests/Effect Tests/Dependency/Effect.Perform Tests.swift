@@ -105,7 +105,7 @@
 
     extension `Effect.Perform Tests`.Test.Unit {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `perform returns handler value`() async {
             let handler = Effect.Test.Handler<`Effect.Perform Tests`.Test.Constant.Infallible>(returning: 42)
 
@@ -121,7 +121,7 @@
             #expect(result == 42)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `perform throws handler error`() async {
             let handler = Effect.Test.Handler<`Effect.Perform Tests`.Test.Constant.Fallible>(
                 throwing: `Effect.Perform Tests`.Test.Constant.Fallible.Failure()
@@ -142,7 +142,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `infallible perform propagates caller cancellation to the handler dispatch task`() async {
             let task = Task {
                 await Effect.Context.with(
@@ -159,7 +159,7 @@
             #expect(observedCancellation == true)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `fallible perform propagates caller cancellation to the handler dispatch task`() async {
             let task = Task {
                 await Effect.Context.with(
