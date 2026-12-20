@@ -80,7 +80,7 @@ extension `Effect Tests`.`Effects describe handler requests` {
         #expect(await results.values == ["pong"])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Generic argument access preserves the request fields`() {
         let request = Self.Addition(left: 10, right: 20)
         let arguments = Self.arguments(request)

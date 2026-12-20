@@ -35,13 +35,13 @@
         @Suite
         struct Test {
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `default handler returns liveValue`() {
                 let value = Effect::Effect.Context.current[CounterKey.self]
                 #expect(value == 0)
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `with scope sets handler value`() {
                 let result = Effect::Effect.Context.with { handlers in
                     handlers[CounterKey.self] = 42
@@ -52,7 +52,7 @@
                 #expect(result == 42)
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `nested scopes override correctly`() {
                 var values: [Int] = []
 
@@ -73,7 +73,7 @@
                 #expect(values == [1, 2, 1])
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `multiple keys in same scope`() {
                 let result = Effect::Effect.Context.with { handlers in
                     handlers[CounterKey.self] = 100
@@ -101,7 +101,7 @@
                 #expect(result == 50)
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `throwing operation propagates error`() {
                 struct Failure: Swift::Error, Equatable {}
 
@@ -116,7 +116,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `handlers storage subscript get/set`() {
                 var handlers = Dependency::Dependency<Never>.Values()
 
@@ -135,7 +135,7 @@
         @Suite
         struct Values {
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `isTestContext returns testValue when true`() {
                 var handlers = Dependency::Dependency<Never>.Values()
                 handlers.isTestContext = true
@@ -144,7 +144,7 @@
                 #expect(handlers[StringKey.self] == "test")
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `isTestContext false returns liveValue`() {
                 var handlers = Dependency::Dependency<Never>.Values()
                 handlers.isTestContext = false
@@ -153,7 +153,7 @@
                 #expect(handlers[StringKey.self] == "live")
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `forTesting factory sets isTestContext`() {
                 let handlers = Dependency::Dependency<Never>.Values.test
 
@@ -161,7 +161,7 @@
                 #expect(handlers.isTestContext)
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `explicit value overrides test/live defaults`() {
                 var handlers = Dependency::Dependency<Never>.Values.test
                 handlers[CounterKey.self] = 42
@@ -169,7 +169,7 @@
                 #expect(handlers[CounterKey.self] == 42)
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `testValue defaults to liveValue when not overridden`() {
                 let handlers = Dependency::Dependency<Never>.Values.test
 

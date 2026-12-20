@@ -101,7 +101,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(await results.values == [result, result, result])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Dropping a one-shot continuation releases its capture without invoking it`() {
         let calls = Self.Counter()
         let releases = Self.Counter()
@@ -124,7 +124,7 @@ extension `Effect Tests`.`Continuations deliver results` {
         #expect(releases.value == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Dropping a decorated continuation invokes neither observer nor delivery`() {
         let calls = Self.Counter()
         let releases = Self.Counter()

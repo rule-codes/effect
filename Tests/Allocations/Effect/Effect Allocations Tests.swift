@@ -9,7 +9,7 @@
 
         struct Failed: Swift.Error {}
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `outcomes`() {
             Self.record("Effect.Outcome.==(_:_:)", expected: 0) {
                 Benchmark.consume(Self.outcome == Effect.Outcome<Int, Never>.resumed(2))

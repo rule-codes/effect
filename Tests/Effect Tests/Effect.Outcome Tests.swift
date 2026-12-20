@@ -19,7 +19,7 @@ extension `Effect Tests` {
 }
 
 extension `Effect Tests`.`Outcomes preserve result distinctions` {
-    @Test(arguments: [Result<Int, Failure>.success(42), .failure(.rejected(7))])
+    @Test(.timeLimit(.minutes(1)), arguments: [Result<Int, Failure>.success(42), .failure(.rejected(7))])
     func `Result conversion preserves the branch and payload`(_ result: Result<Int, Failure>) {
         let outcome = Effect.Outcome(result)
 
@@ -36,7 +36,7 @@ extension `Effect Tests`.`Outcomes preserve result distinctions` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Aborted outcomes expose neither a result nor either payload`() {
         let outcome: Effect.Outcome<Int, Self.Failure> = .aborted
 
@@ -46,12 +46,12 @@ extension `Effect Tests`.`Outcomes preserve result distinctions` {
         #expect(outcome.error == nil)
     }
 
-    @Test(arguments: 0..<5, 0..<5)
+    @Test(.timeLimit(.minutes(1)), arguments: 0..<5, 0..<5)
     func `Equality distinguishes every case and payload`(_ left: Int, _ right: Int) {
         #expect((Self.examples[left] == Self.examples[right]) == (left == right))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Equal outcomes have equal hashes and collapse in a set`() {
         for outcome in Self.examples {
             let equal = outcome
@@ -65,7 +65,7 @@ extension `Effect Tests`.`Outcomes preserve result distinctions` {
         #expect(Set(Self.examples + Self.examples).count == Self.examples.count)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Equality and hashing borrow noncopyable outcomes`() {
         let first: Effect.Outcome<Self.Resource, Self.Failure> = .resumed(Self.Resource(value: 42))
         let equal: Effect.Outcome<Self.Resource, Self.Failure> = .resumed(Self.Resource(value: 42))
