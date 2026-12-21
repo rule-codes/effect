@@ -6,10 +6,10 @@
 
     @Test(.timeLimit(.minutes(1)))
     func `yield performs without error`() async {
-        let yieldCount = Mutex<Int>(0)
+        let yieldCount = Atomic<Int>(0)
 
         let handler = Effect.Yield.Handler {
-            yieldCount.withLock { $0 += 1 }
+            yieldCount.add(1, ordering: .sequentiallyConsistent)
         }
 
         await Effect.Context.with(
@@ -22,12 +22,12 @@
             }
         )
 
-        #expect(yieldCount.withLock { $0 } == 2)
+        #expect(yieldCount.load(ordering: .sequentiallyConsistent) == 2)
     }
 
     @Test(.timeLimit(.minutes(1)))
     func `The yield handler is the same live handler in a test context`() async {
-        let resumed = Mutex<Int>(0)
+        let resumed = Atomic<Int>(0)
         let handlers = [
             Effect.Yield.Handler.Key.liveValue,
             Effect.Yield.Handler.Key.testValue,
@@ -38,11 +38,11 @@
             await handler.handle(
                 Effect.Yield(),
                 continuation: Effect.Continuation.one { (_: () throws(Never) -> Void) async in
-                    resumed.withLock { $0 += 1 }
+                    resumed.add(1, ordering: .sequentiallyConsistent)
                 }
             )
         }
 
-        #expect(resumed.withLock { $0 } == 3)
+        #expect(resumed.load(ordering: .sequentiallyConsistent) == 3)
     }
 #endif

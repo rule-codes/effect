@@ -6,6 +6,7 @@ extension Effect.Test {
     public final class Spy<E: Effect.`Protocol`>: Sendable
     where E: Sendable, E.Value: Copyable & Sendable {
 
+        // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         private let _invocations: Mutex<[Invocation]> = Mutex([])
         private let inner: Effect.Test.Handler<E>
 

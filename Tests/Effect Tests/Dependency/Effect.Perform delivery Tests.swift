@@ -9,6 +9,7 @@
 
     extension `Effect.Perform delivery Tests` {
         final class Gate: Sendable {
+            // SAFETY: a Mutex, not an actor: these fields change together in one step with no await inside; no atomic holds them.
             private let state = Mutex<(open: Bool, waiters: [CheckedContinuation<Void, Never>])>((false, []))
 
             func wait() async {
@@ -33,11 +34,11 @@
         }
 
         final class Flag: Sendable {
-            private let storage = Mutex(false)
+            private let storage = Atomic<Bool>(false)
 
-            var isSet: Bool { storage.withLock { $0 } }
+            var isSet: Bool { storage.load(ordering: .sequentiallyConsistent) }
 
-            func set() { storage.withLock { $0 = true } }
+            func set() { storage.store(true, ordering: .sequentiallyConsistent) }
         }
 
         struct Constant: Effect.`Protocol`, Effect.Handled {

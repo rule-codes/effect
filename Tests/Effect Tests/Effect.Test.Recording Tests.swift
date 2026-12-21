@@ -16,7 +16,9 @@ extension Refusal {
 private final class Gates: Sendable {
     let started: AsyncStream<Int>
     private let start: AsyncStream<Int>.Continuation
+    // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
     private let releases = Mutex<[Int: CheckedContinuation<Void, Never>]>([:])
+    // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
     private let opened = Mutex<Set<Int>>([])
 
     init() {

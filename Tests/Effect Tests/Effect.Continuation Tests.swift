@@ -16,7 +16,7 @@ extension `Effect Tests` {
         }
 
         final class Counter: Sendable {
-            private let storage = Mutex(0)
+            private let storage = Atomic<Int>(0)
         }
 
         final class Capture: Sendable {
@@ -84,10 +84,10 @@ extension `Effect Tests`.`Continuations deliver results`.Recorder {
 
 extension `Effect Tests`.`Continuations deliver results`.Counter {
 
-    var value: Int { storage.withLock { $0 } }
+    var value: Int { storage.load(ordering: .sequentiallyConsistent) }
 
     func increment() {
-        storage.withLock { $0 += 1 }
+        storage.add(1, ordering: .sequentiallyConsistent)
     }
 }
 
