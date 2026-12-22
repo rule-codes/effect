@@ -51,47 +51,4 @@ public enum Effect {
             return try result.get()
         }
     }
-
-    extension Effect {
-
-        @inlinable
-
-        public static func perform<E: Effect.`Protocol`>(
-            _ effect: sending E
-        ) async -> E.Value
-        where
-            E: Effect.Handled,
-            E.Failure == Never,
-            E.Value: Copyable,
-            E.HandlerKey.Value: Copyable
-        {
-            let handler = Self.Context.current[E.HandlerKey.self]
-
-            let dispatch = Self.Perform.Dispatch(effect)
-
-            return await withTaskCancellationHandler(
-                operation: {
-                    await withCheckedContinuation {
-                        (swiftContinuation: CheckedContinuation<E.Value, Never>) in
-
-                        let task = Task {
-                            let effectContinuation = Self.Continuation.one(
-                                onValue: { (value: consuming sending E.Value) async in
-                                    swiftContinuation.resume(returning: value)
-                                },
-                                onError: { (_: Never) async in }
-                            )
-
-                            await handler.handle(dispatch.take(), continuation: effectContinuation)
-                        }
-
-                        dispatch.store(task)
-                    }
-                },
-                onCancel: {
-                    dispatch.cancel()
-                }
-            )
-        }
-    }
 #endif

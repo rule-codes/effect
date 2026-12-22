@@ -4,9 +4,7 @@
 
     extension Effect {
 
-        public struct Context: Sendable {
-            private init() {}
-        }
+        public enum Context {}
     }
 
     extension Effect.Context {

@@ -20,6 +20,23 @@ extension `Effect Tests`.`Continuations deliver results` {
     }
 
     @Test(.timeLimit(.minutes(1)))
+    func `a multi-shot continuation made of two callbacks sends each result to its own`() async {
+        let values = Self.Recorder<Int>()
+        let failures = Self.Recorder<Self.Failure>()
+        let continuation = Effect.Continuation.multi(
+            onValue: { (value: sending Int) async in await values.append(value) },
+            onError: { (error: Self.Failure) async in await failures.append(error) }
+        )
+
+        await continuation.resume(returning: 1)
+        await continuation.resume(throwing: .rejected(2))
+        await continuation.resume(returning: 3)
+
+        #expect(await values.values == [1, 3])
+        #expect(await failures.values == [.rejected(2)])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
     func `Multi-shot copies invoke the same callback independently`() async {
         let calls = Self.Counter()
         let original = Effect.Continuation.multi { (_: () throws(Never) -> Void) async in
