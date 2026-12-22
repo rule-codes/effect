@@ -4,18 +4,32 @@
     extension Effect.Perform {
 
         @usableFromInline
-        final class Dispatch: Sendable {
+        final class Dispatch<Value>: Sendable {
             // SAFETY: the cancellation handler runs synchronously, on any thread, and can race the store of the task. The lock makes store and cancel one step each, and no await happens under it.
             private let state: Mutex<State>
 
+            // SAFETY: the effect moves once from the caller to the handler's task; a lock makes that move one step, and no await happens under it.
+            private let effect: Mutex<Value?>
+
             @usableFromInline
-            init() {
+            init(_ effect: sending Value) {
                 self.state = Mutex(.pending)
+                self.effect = Mutex(effect)
             }
         }
     }
 
     extension Effect.Perform.Dispatch {
+
+        @usableFromInline
+        func take() -> sending Value {
+            effect.withLock { current in
+                guard let value = current.take() else {
+                    preconditionFailure("The effect moves once.")
+                }
+                return value
+            }
+        }
 
         @usableFromInline
         func store(_ task: Task<Void, Never>) {

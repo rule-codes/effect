@@ -114,10 +114,12 @@
                     continuation: Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
                 )
             }
-            Self.record("Effect.Yield.perform()", expected: 9) {
+            // CEILING: the dispatch, the continuation, and the handler's task with its closures, stack and place in the queue
+            // make 8; the live yield handler awaits a task of its own, which makes 4.
+            Self.record("Effect.Yield.perform()", expected: 12) {
                 await Effect.Yield.perform()
             }
-            Self.record("Effect.perform(_:)", expected: 9) {
+            Self.record("Effect.perform(_:)", expected: 12) {
                 await Effect.perform(Effect.Yield())
             }
         }

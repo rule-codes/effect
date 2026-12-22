@@ -20,9 +20,7 @@ public enum Effect {
         {
             let handler = Self.Context.current[E.HandlerKey.self]
 
-            let transfer = Self.Perform.Transfer(effect)
-
-            let dispatch = Self.Perform.Dispatch()
+            let dispatch = Self.Perform.Dispatch(effect)
 
             let result: Result<E.Value, E.Failure> = await withTaskCancellationHandler(
                 operation: {
@@ -39,7 +37,7 @@ public enum Effect {
                                 }
                             )
 
-                            await handler.handle(transfer.take(), continuation: effectContinuation)
+                            await handler.handle(dispatch.take(), continuation: effectContinuation)
                         }
 
                         dispatch.store(task)
@@ -69,9 +67,7 @@ public enum Effect {
         {
             let handler = Self.Context.current[E.HandlerKey.self]
 
-            let transfer = Self.Perform.Transfer(effect)
-
-            let dispatch = Self.Perform.Dispatch()
+            let dispatch = Self.Perform.Dispatch(effect)
 
             return await withTaskCancellationHandler(
                 operation: {
@@ -86,7 +82,7 @@ public enum Effect {
                                 onError: { (_: Never) async in }
                             )
 
-                            await handler.handle(transfer.take(), continuation: effectContinuation)
+                            await handler.handle(dispatch.take(), continuation: effectContinuation)
                         }
 
                         dispatch.store(task)
