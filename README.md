@@ -4,6 +4,14 @@ Use this package when code should describe a request (an effect) and leave answe
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/effect", branch: "main")`
+- `.product(name: "Effect", package: "effect")`
+- `.product(name: "Effect Test Support", package: "effect")`
+
 ## Products
 
 - `Effect` (library)
@@ -27,7 +35,6 @@ Class: atom.
 
 - `Effect` (enum)
 - `Effect.Context` (struct)
-- `Effect.Context.Handlers` (typealias)
 - `Effect.Context.Key` (typealias)
 - `Effect.Continuation` (enum)
 - `Effect.Continuation.Multi` (struct)
@@ -49,6 +56,7 @@ Class: atom.
 
 ### Effect_Test_Support
 
+- `Effect.Laws` (enum)
 - `Effect.Test` (enum)
 - `Effect.Test.Handler` (struct)
 - `Effect.Test.Recorder` (class)
