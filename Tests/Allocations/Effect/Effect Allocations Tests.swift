@@ -1,14 +1,16 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
-    import Dependency
     import Effect
-    import Effect_Dependency
     import Testing
 
     extension Allocations {
         static let outcome = Effect.Outcome<Int, Never>.resumed(1)
 
         struct Failed: Swift.Error {}
+
+        struct Ask: Effect.`Protocol` {
+            typealias Value = Void
+        }
 
         @Test(.timeLimit(.minutes(1)))
         func `outcomes`() {
@@ -19,6 +21,13 @@
                 var hasher = Hasher()
                 Self.outcome.hash(into: &hasher)
                 Benchmark.consume(hasher.finalize())
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `arguments`() {
+            Self.record("__EffectProtocol.arguments", expected: 0) {
+                Benchmark.consume(Ask().arguments)
             }
         }
 
@@ -48,19 +57,27 @@
 
         @Test(.timeLimit(.minutes(1)))
         func `resuming one`() {
-            Self.record("Effect.Continuation.One.resume()", expected: 1) {
+            Self.record("Effect.Continuation.One.resume() where Failure == Never, Value == Void", expected: 0) {
                 let one: Effect.Continuation.One<Void, Never> = Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
                 await one.resume()
             }
-            Self.record("Effect.Continuation.One.resume(returning:)", expected: 1) {
+            Self.record("Effect.Continuation.One.resume(returning: Value) where Failure == Never, Value: Copyable", expected: 0) {
                 let one: Effect.Continuation.One<Int, Never> = Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
                 await one.resume(returning: 1)
             }
-            Self.record("Effect.Continuation.One.resume(throwing:)", expected: 1) {
+            Self.record("Effect.Continuation.One.resume() where Value == Void", expected: 0) {
+                let one: Effect.Continuation.One<Void, Failed> = Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
+                await one.resume()
+            }
+            Self.record("Effect.Continuation.One.resume(returning: Value)", expected: 0) {
+                let one: Effect.Continuation.One<Int, Failed> = Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
+                await one.resume(returning: 1)
+            }
+            Self.record("Effect.Continuation.One.resume(throwing:)", expected: 0) {
                 let one: Effect.Continuation.One<Int, Failed> = Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
                 await one.resume(throwing: Failed())
             }
-            Self.record("Effect.Continuation.One.resume(with:)", expected: 1) {
+            Self.record("Effect.Continuation.One.resume(with:)", expected: 0) {
                 let one: Effect.Continuation.One<Int, Never> = Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
                 await one.resume(with: .success(1))
             }
@@ -68,60 +85,29 @@
 
         @Test(.timeLimit(.minutes(1)))
         func `resuming multi`() {
-            Self.record("Effect.Continuation.Multi.resume()", expected: 1) {
+            Self.record("Effect.Continuation.Multi.resume() where Failure == Never, Value == Void", expected: 0) {
                 let multi: Effect.Continuation.Multi<Void, Never> = Effect.Continuation.multi(onValue: { _ in }, onError: { _ in })
                 await multi.resume()
             }
-            Self.record("Effect.Continuation.Multi.resume(returning:)", expected: 1) {
+            Self.record("Effect.Continuation.Multi.resume(returning: Value) where Failure == Never", expected: 0) {
                 let multi: Effect.Continuation.Multi<Int, Never> = Effect.Continuation.multi(onValue: { _ in }, onError: { _ in })
                 await multi.resume(returning: 1)
             }
-            Self.record("Effect.Continuation.Multi.resume(throwing:)", expected: 1) {
+            Self.record("Effect.Continuation.Multi.resume() where Value == Void", expected: 0) {
+                let multi: Effect.Continuation.Multi<Void, Failed> = Effect.Continuation.multi(onValue: { _ in }, onError: { _ in })
+                await multi.resume()
+            }
+            Self.record("Effect.Continuation.Multi.resume(returning: Value)", expected: 0) {
+                let multi: Effect.Continuation.Multi<Int, Failed> = Effect.Continuation.multi(onValue: { _ in }, onError: { _ in })
+                await multi.resume(returning: 1)
+            }
+            Self.record("Effect.Continuation.Multi.resume(throwing:)", expected: 0) {
                 let multi: Effect.Continuation.Multi<Int, Failed> = Effect.Continuation.multi(onValue: { _ in }, onError: { _ in })
                 await multi.resume(throwing: Failed())
             }
-            Self.record("Effect.Continuation.Multi.resume(with:)", expected: 1) {
+            Self.record("Effect.Continuation.Multi.resume(with:)", expected: 0) {
                 let multi: Effect.Continuation.Multi<Int, Never> = Effect.Continuation.multi(onValue: { _ in }, onError: { _ in })
                 await multi.resume(with: .success(1))
-            }
-        }
-
-        @Test(.timeLimit(.minutes(1)))
-        func `context and yield`() {
-            Self.record("Effect.Context.current", expected: 0) {
-                Benchmark.consume(Effect.Context.current)
-            }
-            Self.record("Effect.Context.with(_:operation:)", expected: 0) {
-                Benchmark.consume(Effect.Context.with({ _ in }, operation: { 1 }))
-            }
-            Self.record("Effect.Yield.init()", expected: 0) {
-                Benchmark.consume(Effect.Yield())
-            }
-            Self.record("__EffectProtocol.arguments", expected: 0) {
-                Benchmark.consume(Effect.Yield().arguments)
-            }
-            Self.record("Effect.Yield.Handler.init(_:)", expected: 0) {
-                Benchmark.consume(Effect.Yield.Handler {})
-            }
-            Self.record("Effect.Yield.Handler.Key.liveValue", expected: 0) {
-                Benchmark.consume(Effect.Yield.Handler.Key.liveValue)
-            }
-            Self.record("Effect.Yield.Handler.Key.testValue", expected: 0) {
-                Benchmark.consume(Effect.Yield.Handler.Key.testValue)
-            }
-            Self.record("Effect.Yield.Handler.handle(_:continuation:)", expected: 1) {
-                await Effect.Yield.Handler {}.handle(
-                    Effect.Yield(),
-                    continuation: Effect.Continuation.one(onValue: { _ in }, onError: { _ in })
-                )
-            }
-            // CEILING: the dispatch, the continuation, and the handler's task with its closures, stack and place in the queue
-            // make 8; the live yield handler awaits a task of its own, which makes 4.
-            Self.record("Effect.Yield.perform()", expected: 12) {
-                await Effect.Yield.perform()
-            }
-            Self.record("Effect.perform(_:)", expected: 12) {
-                await Effect.perform(Effect.Yield())
             }
         }
     }
