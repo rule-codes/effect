@@ -1,6 +1,7 @@
 #if Dependency
     import Dependency
     import Effect
+    import Effect_Dependency
     import Effect_Test_Support
     import Testing
 

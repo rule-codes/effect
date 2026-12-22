@@ -2,6 +2,7 @@
     import Benchmark
     import Dependency
     import Effect
+    import Effect_Dependency
     import Testing
 
     extension Allocations {

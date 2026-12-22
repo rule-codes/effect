@@ -1,6 +1,7 @@
 #if Dependency
     import _Concurrency
     public import Dependency
+    public import Effect
 
     extension Effect {
 

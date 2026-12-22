@@ -1,4 +1,5 @@
 #if Dependency
+    public import Effect
     extension Effect.Yield {
 
         public struct Handler: Effect.Handler.`Protocol`, Sendable {

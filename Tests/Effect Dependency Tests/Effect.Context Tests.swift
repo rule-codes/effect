@@ -3,8 +3,9 @@
     import Testing
 
     import Effect
+    import Effect_Dependency
 
-    private struct CounterKey: Effect::Effect.Context.Key {
+    private struct CounterKey: Effect_Dependency::Effect.Context.Key {
     }
 
     extension CounterKey {
@@ -13,7 +14,7 @@
         static var testValue: Int { 999 }
     }
 
-    private struct StringKey: Effect::Effect.Context.Key {
+    private struct StringKey: Effect_Dependency::Effect.Context.Key {
     }
 
     extension StringKey {
@@ -22,7 +23,7 @@
         static var testValue: String { "test" }
     }
 
-    private struct NoTestValueKey: Effect::Effect.Context.Key {
+    private struct NoTestValueKey: Effect_Dependency::Effect.Context.Key {
 
     }
 
@@ -31,22 +32,22 @@
         static var liveValue: String { "default-live" }
     }
 
-    extension Effect::Effect.Context {
+    extension Effect_Dependency::Effect.Context {
         @Suite
         struct Test {
 
             @Test(.timeLimit(.minutes(1)))
             func `default handler returns liveValue`() {
-                let value = Effect::Effect.Context.current[CounterKey.self]
+                let value = Effect_Dependency::Effect.Context.current[CounterKey.self]
                 #expect(value == 0)
             }
 
             @Test(.timeLimit(.minutes(1)))
             func `with scope sets handler value`() {
-                let result = Effect::Effect.Context.with { handlers in
+                let result = Effect_Dependency::Effect.Context.with { handlers in
                     handlers[CounterKey.self] = 42
                 } operation: {
-                    Effect::Effect.Context.current[CounterKey.self]
+                    Effect_Dependency::Effect.Context.current[CounterKey.self]
                 }
 
                 #expect(result == 42)
@@ -56,18 +57,18 @@
             func `nested scopes override correctly`() {
                 var values: [Int] = []
 
-                Effect::Effect.Context.with { handlers in
+                Effect_Dependency::Effect.Context.with { handlers in
                     handlers[CounterKey.self] = 1
                 } operation: {
-                    values.append(Effect::Effect.Context.current[CounterKey.self])
+                    values.append(Effect_Dependency::Effect.Context.current[CounterKey.self])
 
-                    Effect::Effect.Context.with { handlers in
+                    Effect_Dependency::Effect.Context.with { handlers in
                         handlers[CounterKey.self] = 2
                     } operation: {
-                        values.append(Effect::Effect.Context.current[CounterKey.self])
+                        values.append(Effect_Dependency::Effect.Context.current[CounterKey.self])
                     }
 
-                    values.append(Effect::Effect.Context.current[CounterKey.self])
+                    values.append(Effect_Dependency::Effect.Context.current[CounterKey.self])
                 }
 
                 #expect(values == [1, 2, 1])
@@ -75,13 +76,13 @@
 
             @Test(.timeLimit(.minutes(1)))
             func `multiple keys in same scope`() {
-                let result = Effect::Effect.Context.with { handlers in
+                let result = Effect_Dependency::Effect.Context.with { handlers in
                     handlers[CounterKey.self] = 100
                     handlers[StringKey.self] = "custom"
                 } operation: {
                     (
-                        counter: Effect::Effect.Context.current[CounterKey.self],
-                        string: Effect::Effect.Context.current[StringKey.self]
+                        counter: Effect_Dependency::Effect.Context.current[CounterKey.self],
+                        string: Effect_Dependency::Effect.Context.current[StringKey.self]
                     )
                 }
 
@@ -91,11 +92,11 @@
 
             @Test(.timeLimit(.minutes(1)))
             func `async with scope works`() async {
-                let result = await Effect::Effect.Context.with { handlers in
+                let result = await Effect_Dependency::Effect.Context.with { handlers in
                     handlers[CounterKey.self] = 50
                 } operation: {
                     await Task {}.value
-                    return Effect::Effect.Context.current[CounterKey.self]
+                    return Effect_Dependency::Effect.Context.current[CounterKey.self]
                 }
 
                 #expect(result == 50)
@@ -106,7 +107,7 @@
                 struct Failure: Swift::Error, Equatable {}
 
                 do throws(Failure) {
-                    try Effect::Effect.Context.with { _ in
+                    try Effect_Dependency::Effect.Context.with { _ in
                     } operation: { () throws(Failure) in
                         throw Failure()
                     }
@@ -131,7 +132,7 @@
         }
     }
 
-    extension Effect::Effect.Context.Test {
+    extension Effect_Dependency::Effect.Context.Test {
         @Suite
         struct Values {
 

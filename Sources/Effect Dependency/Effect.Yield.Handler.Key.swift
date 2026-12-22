@@ -1,5 +1,6 @@
 #if Dependency
     public import Dependency
+    public import Effect
 
     extension Effect.Yield.Handler {
 

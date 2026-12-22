@@ -1,4 +1,5 @@
 #if Dependency
+    public import Effect
     import Synchronization
 
     extension Effect.Perform {

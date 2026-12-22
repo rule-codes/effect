@@ -10,11 +10,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/effect", branch: "main")`
 - `.product(name: "Effect", package: "effect")`
+- `.product(name: "Effect Dependency", package: "effect")`
 - `.product(name: "Effect Test Support", package: "effect")`
 
 ## Products
 
 - `Effect` (library)
+- `Effect Dependency` (library)
 - `Effect Test Support` (library)
 
 ## Traits
@@ -34,19 +36,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Effect
 
 - `Effect` (enum)
-- `Effect.Context` (struct)
-- `Effect.Context.Key` (typealias)
 - `Effect.Continuation` (enum)
 - `Effect.Continuation.Multi` (struct)
 - `Effect.Continuation.One` (struct)
 - `Effect.Continuation.Protocol` (typealias)
-- `Effect.Handled` (typealias)
 - `Effect.Handler` (enum)
 - `Effect.Handler.Protocol` (typealias)
 - `Effect.Handler.Sync` (typealias)
 - `Effect.Outcome` (enum)
 - `Effect.Perform` (enum)
 - `Effect.Protocol` (typealias)
+
+### Effect_Dependency
+
+- `Effect.Context` (enum)
+- `Effect.Context.Key` (typealias)
+- `Effect.Handled` (typealias)
 - `Effect.Yield` (struct)
 - `Effect.Yield.Failure` (typealias)
 - `Effect.Yield.Handler` (struct)

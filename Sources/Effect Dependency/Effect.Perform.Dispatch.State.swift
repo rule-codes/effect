@@ -1,4 +1,5 @@
 #if Dependency
+    public import Effect
     extension Effect.Perform.Dispatch {
         @usableFromInline
         enum State {

@@ -1,5 +1,6 @@
 #if Dependency
     public import Dependency
+    public import Effect
 
     public protocol __EffectHandled: __EffectProtocol {
 

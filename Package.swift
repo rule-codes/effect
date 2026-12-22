@@ -13,10 +13,11 @@ let package = Package(
     ],
     products: [
         .library(name: "Effect", targets: ["Effect"]),
+        .library(name: "Effect Dependency", targets: ["Effect Dependency"]),
         .library(name: "Effect Test Support", targets: ["Effect Test Support"]),
     ],
     traits: [
-        .trait(name: "Dependency", description: "Absorbed swift-effect-dependency APIs")
+        .trait(name: "Dependency", description: "Effect Dependency: `Effect.perform`, which hands an effect to the handler in the dependency values, and `Effect.Yield`")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/dependency", branch: "main")
@@ -24,10 +25,15 @@ let package = Package(
     targets: [
         .target(
             name: "Effect",
-            dependencies: [
-                .product(name: "Dependency", package: "dependency")
-            ],
             path: "Sources/Effect"
+        ),
+        .target(
+            name: "Effect Dependency",
+            dependencies: [
+                .target(name: "Effect"),
+                .product(name: "Dependency", package: "dependency", condition: .when(traits: ["Dependency"])),
+            ],
+            path: "Sources/Effect Dependency"
         ),
         .target(
             name: "Effect Test Support",
@@ -41,9 +47,18 @@ let package = Package(
             dependencies: [
                 .target(name: "Effect"),
                 .target(name: "Effect Test Support"),
-                .product(name: "Dependency", package: "dependency"),
             ],
             path: "Tests/Effect Tests"
+        ),
+        .testTarget(
+            name: "Effect Dependency Tests",
+            dependencies: [
+                .target(name: "Effect"),
+                .target(name: "Effect Dependency"),
+                .target(name: "Effect Test Support"),
+                .product(name: "Dependency", package: "dependency", condition: .when(traits: ["Dependency"])),
+            ],
+            path: "Tests/Effect Dependency Tests"
         ),
     ],
     swiftLanguageModes: [.v6]
