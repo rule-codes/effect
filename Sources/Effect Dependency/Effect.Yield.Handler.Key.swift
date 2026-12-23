@@ -4,7 +4,7 @@
 
     extension Effect.Yield.Handler {
 
-        public struct Key {}
+        public enum Key {}
     }
 
     extension Effect.Yield.Handler.Key: Dependency.Key {
