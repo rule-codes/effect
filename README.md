@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/effect", branch: "main")`
 - `.product(name: "Effect", package: "effect")`
-- `.product(name: "Effect Dependency", package: "effect")`
+- `.product(name: "Effect Dependency", package: "effect")`, which needs `traits: ["Dependency"]` on the `.package` line
 - `.product(name: "Effect Test Support", package: "effect")`
 
 ## Products
@@ -55,7 +55,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Effect.Yield` (struct)
 - `Effect.Yield.Failure` (typealias)
 - `Effect.Yield.Handler` (struct)
-- `Effect.Yield.Handler.Key` (struct)
+- `Effect.Yield.Handler.Key` (enum)
 - `Effect.Yield.HandlerKey` (typealias)
 - `Effect.Yield.Value` (typealias)
 
